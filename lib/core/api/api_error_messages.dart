@@ -37,11 +37,22 @@ String messageForFailure(AppLocalizations l10n, Object failure) =>
       ApiException e => messageForApiError(l10n, e),
       NetworkException _ => messageForNetworkError(l10n),
       // Le SDK Google ou Apple n'a pas rendu de jeton : rien n'est parti.
-      SocialSignInFailed _ => l10n.socialSignInFailed,
+      SocialSignInFailed e => l10n.socialSignInFailedDetail(_detail(e.cause)),
+      UnexpectedFailure e => l10n.apiErrorUnexpected(_detail(e.cause)),
       // Bogue de l'app plutôt qu'erreur attendue : on reste générique, on
       // n'expose pas un message technique à l'utilisateur.
       _ => l10n.apiErrorGeneric,
     };
+
+/// Référence technique courte (type et début du message) jointe aux erreurs
+/// imprévues : elle permet de diagnostiquer un appareil sans poste de
+/// développement. Aucune donnée personnelle n'y figure — ni jeton, ni corps de
+/// requête, seulement le nom de l'exception.
+String _detail(Object cause) {
+  final text = cause.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  final shown = text.length > 140 ? '${text.substring(0, 140)}…' : text;
+  return '${cause.runtimeType}: $shown';
+}
 
 /// Message localisé pour une panne réseau (aucune réponse HTTP obtenue).
 String messageForNetworkError(AppLocalizations l10n) => l10n.apiErrorNetwork;

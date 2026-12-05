@@ -3222,6 +3222,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'La connexion n\'a pas pu aboutir. Réessayez, ou utilisez votre email.';
 
   @override
+  String apiErrorUnexpected(String detail) {
+    return 'Une erreur inattendue est survenue ($detail). Merci de réessayer.';
+  }
+
+  @override
+  String socialSignInFailedDetail(String detail) {
+    return 'La connexion n\'a pas pu aboutir ($detail). Réessayez, ou utilisez votre email.';
+  }
+
+  @override
   String get socialProviderDisabled =>
       'Cette méthode de connexion n\'est pas encore disponible.';
 

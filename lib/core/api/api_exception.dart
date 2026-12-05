@@ -100,6 +100,22 @@ class NetworkException implements Exception {
   String toString() => 'NetworkException($cause)';
 }
 
+/// Erreur imprévue pendant une action d'authentification : ni réponse du
+/// backend, ni panne de transport reconnue (erreur TLS, coffre de jetons,
+/// canal de plate-forme...).
+///
+/// Sans elle, ces erreurs remontaient jusqu'au gestionnaire du bouton et
+/// disparaissaient dans la console : sur un appareil sans poste de
+/// développement (iPhone sans Mac), l'appui paraissait simplement muet.
+class UnexpectedFailure implements Exception {
+  const UnexpectedFailure(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'UnexpectedFailure($cause)';
+}
+
 /// Codes d'erreur réels du backend, relevés dans les `*/exceptions.py`.
 ///
 /// Recensement du 12 septembre 2026, **revu le 20 septembre 2026** après les

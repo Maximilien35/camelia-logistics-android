@@ -5912,6 +5912,18 @@ abstract class AppLocalizations {
   /// **'La connexion n\'a pas pu aboutir. Réessayez, ou utilisez votre email.'**
   String get socialSignInFailed;
 
+  /// No description provided for @apiErrorUnexpected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur inattendue est survenue ({detail}). Merci de réessayer.'**
+  String apiErrorUnexpected(String detail);
+
+  /// No description provided for @socialSignInFailedDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion n\'a pas pu aboutir ({detail}). Réessayez, ou utilisez votre email.'**
+  String socialSignInFailedDetail(String detail);
+
   /// No description provided for @socialProviderDisabled.
   ///
   /// In fr, this message translates to:

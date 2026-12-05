@@ -233,6 +233,9 @@ class AuthController extends ChangeNotifier {
     } on SocialSignInFailed catch (e) {
       _failure = e;
       return SocialSignInOutcome.failed;
+    } on Object catch (e) {
+      _failure = UnexpectedFailure(e);
+      return SocialSignInOutcome.failed;
     } finally {
       _finishRun();
     }
@@ -279,6 +282,9 @@ class AuthController extends ChangeNotifier {
     } on SocialSignInFailed catch (e) {
       _failure = e;
       return false;
+    } on Object catch (e) {
+      _failure = UnexpectedFailure(e);
+      return false;
     } finally {
       _finishRun();
     }
@@ -324,6 +330,9 @@ class AuthController extends ChangeNotifier {
       return SocialSignInOutcome.failed;
     } on NetworkException catch (e) {
       _failure = e;
+      return SocialSignInOutcome.failed;
+    } on Object catch (e) {
+      _failure = UnexpectedFailure(e);
       return SocialSignInOutcome.failed;
     }
   }
@@ -461,6 +470,9 @@ class AuthController extends ChangeNotifier {
       return false;
     } on NetworkException catch (e) {
       _failure = e;
+      return false;
+    } on Object catch (e) {
+      _failure = UnexpectedFailure(e);
       return false;
     } finally {
       _finishRun();

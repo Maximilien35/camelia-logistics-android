@@ -3192,6 +3192,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign-in didn\'t go through. Try again, or use your email.';
 
   @override
+  String apiErrorUnexpected(String detail) {
+    return 'Something unexpected went wrong ($detail). Please try again.';
+  }
+
+  @override
+  String socialSignInFailedDetail(String detail) {
+    return 'Sign-in didn\'t go through ($detail). Try again, or use your email.';
+  }
+
+  @override
   String get socialProviderDisabled =>
       'This sign-in method isn\'t available yet.';
 

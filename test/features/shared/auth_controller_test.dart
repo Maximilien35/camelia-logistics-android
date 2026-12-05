@@ -1,13 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:camelia/core/api/api_client.dart';
+import 'package:camelia/core/api/api_error_messages.dart';
 import 'package:camelia/core/api/api_exception.dart';
 import 'package:camelia/core/auth/token_store.dart';
 import 'package:camelia/features/shared/models/app_user.dart';
 import 'package:camelia/features/shared/routing/role_destination.dart';
 import 'package:camelia/features/shared/services/auth_service.dart';
 import 'package:camelia/features/shared/state/auth_controller.dart';
+import 'package:camelia/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -204,6 +207,30 @@ void main() {
 
       expect(states.first, isTrue, reason: 'busy doit monter dès le départ');
       expect(states.last, isFalse, reason: 'busy doit retomber à la fin');
+    });
+  });
+
+  group('erreur imprévue', () {
+    // Une erreur TLS n'est ni une réponse du backend ni une panne reconnue :
+    // sans rattrapage, l'appui sur le bouton restait muet.
+    test('est retenue pour être affichée, et libère les boutons', () async {
+      final t = _build(
+        respond: (_) => throw const HandshakeException('certificat refusé'),
+      );
+
+      final ok = await t.controller.loginWithPassword(
+        email: 'aicha@example.cm',
+        password: 'motdepasse',
+      );
+
+      expect(ok, isFalse);
+      expect(t.controller.busy, isFalse);
+      expect(t.controller.failure, isA<UnexpectedFailure>());
+      final l10n = lookupAppLocalizations(const Locale('fr'));
+      expect(
+        messageForFailure(l10n, t.controller.failure!),
+        contains('HandshakeException'),
+      );
     });
   });
 
