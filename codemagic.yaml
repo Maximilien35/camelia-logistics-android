@@ -290,10 +290,26 @@ workflows:
       - name: Détermination du build number (auto-incrément depuis App Store Connect)
         script: |
           #!/usr/bin/env bash
-          set -e
-          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-build-number "com.camelia.logistics") || LATEST_BUILD_NUMBER=0
-          NEW_BUILD_NUMBER=$((LATEST_BUILD_NUMBER + 1))
-          echo "Dernier build number publié : $LATEST_BUILD_NUMBER -> nouveau build number : $NEW_BUILD_NUMBER"
+          set -euo pipefail
+
+          # Modifié le 5 décembre 2026 avec l'accord de l'utilisateur. La
+          # commande attend l'Apple ID **numérique** de l'app, pas le bundle
+          # ID : avec ce dernier, Apple répondait 404, le repli valait 0 et
+          # chaque envoi repartait au numéro 1, déjà pris.
+          LATEST=$(app-store-connect get-latest-testflight-build-number 6766570890 --all-versions) || LATEST=""
+
+          if [[ "$LATEST" =~ ^[0-9]+$ ]]; then
+            NEW_BUILD_NUMBER=$((LATEST + 1))
+            echo "Dernier build number publié : $LATEST -> nouveau build number : $NEW_BUILD_NUMBER"
+          else
+            # Repli : le numéro écrit après le « + » dans pubspec.yaml.
+            NEW_BUILD_NUMBER=$(sed -n 's/^version:.*+\([0-9][0-9]*\).*/\1/p' pubspec.yaml)
+            if [ -z "$NEW_BUILD_NUMBER" ]; then
+              echo "ERREUR : aucun build number dans pubspec.yaml (version: x.y.z+N)." >&2
+              exit 1
+            fi
+            echo "ATTENTION : dernier build number illisible, repli sur pubspec.yaml : $NEW_BUILD_NUMBER"
+          fi
           echo "BUILD_NUMBER=$NEW_BUILD_NUMBER" >> $CM_ENV
 
       - name: Compilation de la V2 (Création du .ipa)
